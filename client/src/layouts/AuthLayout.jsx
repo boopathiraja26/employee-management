@@ -1,18 +1,19 @@
-import { Building2, ShieldCheck, UserRoundCheck } from 'lucide-react'
-
-export default function AuthLayout({ children, title, subtitle }) {
+export default function AuthLayout({ children, leftHeading, mobileHeading }) {
   return (
     <main className="auth-shell">
-      <section className="auth-intro" aria-label="Employee Portal introduction">
-        <div className="brand"><span className="brand-mark"><Building2 size={22} /></span><span>Employee Portal</span></div>
-        <div className="intro-copy">
-          <div className="intro-icon"><UserRoundCheck size={30} /></div>
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
-        </div>
-        <div className="security-note"><ShieldCheck size={18} /><span>Secure employee account access</span></div>
-      </section>
-      <section className="auth-panel">{children}</section>
+      <div className="auth-brand">Employee Portal</div>
+      <div className="auth-layout">
+        <section className="auth-copy" aria-label="Employee Portal">
+          <h1>
+            {mobileHeading ? <><span className="desktop-auth-heading">{leftHeading}</span><span className="mobile-auth-heading">{mobileHeading}</span></> : leftHeading}
+          </h1>
+        </section>
+        <section className="auth-form-area" aria-label="Authentication">
+          <div className="auth-card">
+            {children}
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

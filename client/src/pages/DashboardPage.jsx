@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, LogOut, Mail, Phone, Cake, UserRound, VenusAndMars, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 
@@ -51,8 +51,8 @@ export default function DashboardPage() {
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <div className="dashboard-brand"><span className="brand-mark"><Building2 size={21} /></span><span>Employee Portal</span></div>
-        <button className="logout-button" type="button" onClick={handleLogout}><LogOut size={17} />Logout</button>
+        <div className="dashboard-brand"><span>Employee Portal</span></div>
+        <button className="logout-button" type="button" onClick={handleLogout}>Logout</button>
       </header>
       <main className="dashboard-main">
         {loading && (
@@ -76,12 +76,12 @@ export default function DashboardPage() {
             </div>
             <div className="profile-section-heading"><h2>Personal information</h2></div>
             <div className="detail-grid">
-              <InfoItem icon={<UserRound />} label="First name" value={employee.firstName} />
-              <InfoItem icon={<UserRound />} label="Last name" value={employee.lastName} />
-              <InfoItem icon={<Cake />} label="Age" value={String(employee.age)} />
-              <InfoItem icon={<VenusAndMars />} label="Gender" value={genderLabel} />
-              <InfoItem icon={<Phone />} label="Phone number" value={employee.phoneNumber} />
-              <InfoItem icon={<Mail />} label="Email address" value={employee.email} />
+              <InfoItem label="First name" value={employee.firstName} />
+              <InfoItem label="Last name" value={employee.lastName} />
+              <InfoItem label="Age" value={String(employee.age)} />
+              <InfoItem label="Gender" value={genderLabel} />
+              <InfoItem label="Phone number" value={employee.phoneNumber} />
+              <InfoItem label="Email address" value={employee.email} />
             </div>
           </section>
         )}
@@ -90,10 +90,9 @@ export default function DashboardPage() {
   )
 }
 
-function InfoItem({ icon, label, value }) {
+function InfoItem({ label, value }) {
   return (
     <div className="info-item">
-      <div className="info-icon" aria-hidden="true">{icon}</div>
       <div><p>{label}</p><strong>{value}</strong></div>
     </div>
   )
