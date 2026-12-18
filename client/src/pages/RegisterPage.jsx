@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
@@ -24,6 +24,9 @@ export default function RegisterPage() {
   const [direction, setDirection] = useState('forward')
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [navigating, setNavigating] = useState(false)
+  const navigationLock = useRef(false)
+  const submissionLock = useRef(false)
   const { register, handleSubmit, trigger, setError, setFocus, clearErrors, formState: { errors } } =
     useForm({
       resolver: zodResolver(registerSchema),
@@ -31,28 +34,47 @@ export default function RegisterPage() {
       defaultValues: { firstName: '', lastName: '', age: '', gender: '', phoneNumber: '', email: '', password: '' },
     })
 
+  const releaseNavigationAfterTransition = () => {
+    window.setTimeout(() => {
+      navigationLock.current = false
+      setNavigating(false)
+    }, 240)
+  }
+
   const goNext = async () => {
+    if (navigationLock.current || submissionLock.current) return
+    navigationLock.current = true
+    setNavigating(true)
     setServerError('')
     const valid = await trigger(stepFields[step])
     if (!valid) {
       window.requestAnimationFrame(() => {
         document.querySelector('.auth-card [aria-invalid="true"]')?.focus()
       })
+      navigationLock.current = false
+      setNavigating(false)
       return
     }
     if (step < 3) {
       setDirection('forward')
       setStep((current) => current + 1)
+      releaseNavigationAfterTransition()
       window.requestAnimationFrame(() => setFocus(stepFields[step + 1][0]))
+    } else {
+      navigationLock.current = false
+      setNavigating(false)
     }
   }
 
   const goBack = () => {
-    if (step === 0) return
+    if (step === 0 || navigationLock.current || submissionLock.current) return
+    navigationLock.current = true
+    setNavigating(true)
     setDirection('back')
     setServerError('')
     clearErrors()
     setStep((current) => current - 1)
+    releaseNavigationAfterTransition()
   }
 
   const onSubmit = async (values) => {
@@ -60,6 +82,8 @@ export default function RegisterPage() {
       await goNext()
       return
     }
+    if (submissionLock.current) return
+    submissionLock.current = true
     setServerError('')
     setSubmitting(true)
     try {
@@ -80,6 +104,7 @@ export default function RegisterPage() {
       }
     } finally {
       setSubmitting(false)
+      submissionLock.current = false
     }
   }
 
@@ -102,7 +127,7 @@ export default function RegisterPage() {
       leftHeading={<>Create your<br />employee account.</>}
       mobileHeading="Create your account."
     >
-      <AuthCard heading="Create Account" progress={progress} direction={direction}>
+      <AuthCard heading="Create Account" progress={progress} direction={direction} key={progress}>
         <form className="auth-form" onSubmit={submitCurrentStep} noValidate>
           <h2 className="step-heading">{stepTitles[step]}</h2>
           {serverError && <div className="alert error-alert" role="alert">{serverError}</div>}
@@ -166,11 +191,11 @@ export default function RegisterPage() {
 
           <StepNavigation>
             {step === 0 ? (
-              <button className="primary-button full-button" type="submit">Next Step</button>
+              <button className="primary-button full-button" type="submit" disabled={navigating}>Next Step</button>
             ) : (
               <>
-                <button className="back-button" type="button" onClick={goBack} disabled={submitting}>Back</button>
-                <button className="primary-button" type="submit" disabled={submitting}>
+                <button className="back-button" type="button" onClick={goBack} disabled={submitting || navigating}>Back</button>
+                <button className="primary-button" type="submit" disabled={submitting || navigating}>
                   {step === 3 ? (submitting ? 'Creating Account...' : 'Create Account') : 'Next Step'}
                 </button>
               </>
